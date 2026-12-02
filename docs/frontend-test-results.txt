@@ -1,0 +1,6 @@
+{"scenario":"full","dom_integration":"passed","actual_http":true,"errors":[]}
+{"scenario":"missing","dom_integration":"passed","actual_http":true,"errors":[]}
+{"scenario":"pause","dom_integration":"passed","actual_http":true,"errors":[]}
+{"scenario":"failure","dom_integration":"passed","actual_http":true,"errors":[]}
+{"scenario":"diagnostics","dom_integration":"passed","multiple_precise_errors":true,"errors":[]}
+{"scenario":"feedback","dom_integration":"passed","actual_http":true,"errors":[]}
