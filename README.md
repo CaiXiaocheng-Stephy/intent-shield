@@ -1,10 +1,42 @@
 # 意图盾 Intent Shield
 
-**把一句自然语言付款要求，变成可核对、可约束、可追溯的批量模拟付款流程。**
+[中文](README.md) | [English](README_EN.md) | [技术架构](docs/architecture.md) | [验证记录](docs/validation.md) | [个人贡献](CONTRIBUTIONS.md) | [AI 使用声明](AI_USE_DECLARATION.md)
 
-意图盾是一个面向银行 AI 助手场景的本地原型。用户用自然语言说明多笔账单付款需求，系统先提取为付款草案，由客户核对收款人、金额、顺序、批次预算、最低保留余额和有效期限；客户一次确认后，确定性规则逐笔核验并在本地模拟账本中处理，不连接真实银行或真实资金。
+![状态](https://img.shields.io/badge/status-local_prototype-0f766e?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=flat-square&logo=flask)
+![测试](https://img.shields.io/badge/tests-116_passed-2f855a?style=flat-square)
 
-> 这是 **2026 年“工行杯”三人合作项目**，不是个人独立开发项目。团队成员为蔡小誠、李林曄、左子怡。完整的合作边界、团队分工和本人贡献说明见 [TEAM.md](TEAM.md) 与 [CONTRIBUTIONS.md](CONTRIBUTIONS.md)。
+> **AI 只生成付款草案；客户一次确认后，由确定性规则逐笔核验并执行本地模拟付款。**
+
+意图盾是一个面向银行 AI 助手场景的本地原型。它把一句自然语言中的多笔账单付款需求，转换为可核对、可约束、可追溯的模拟付款批次。项目不连接真实银行、支付网络或真实资金。
+
+![意图盾批量付款工作台](docs/interface-preview.png)
+
+<p align="center"><sub>批量付款工作台预览；未配置 AI 时仍可使用手工模式完成演示。</sub></p>
+
+> [!IMPORTANT]
+> 这是 **2026 年“工行杯”三人合作项目**，不是个人独立开发项目。团队成员为蔡小誠、李林曄、左子怡。合作边界、团队分工和本人贡献见 [TEAM.md](TEAM.md) 与 [CONTRIBUTIONS.md](CONTRIBUTIONS.md)。
+
+## 项目速览
+
+| 维度 | 说明 |
+|---|---|
+| 要解决的问题 | “模型理解了付款要求”不等于“客户已经授权付款” |
+| 核心设计 | AI 生成草案，客户一次确认，后端规则逐笔执行，模型不拥有资金权限 |
+| 主要技术 | Python、Flask、SQLite、OpenAI 兼容接口、原生 JavaScript |
+| 已实现能力 | 多需求拆解、证据校验、共享预算、最低余额、幂等、恢复和审计导出 |
+| 验证记录 | 116 项 Python 测试、6 种前端 DOM/HTTP 联调场景、正常与保护路径演示 |
+| 本人角色 | 验证与数据分析：测试执行、边界案例、持久化检查和结果整理 |
+| 项目边界 | 单客户本地原型，不连接真实账户、商户或资金 |
+
+## 快速导航
+
+- 想了解项目价值：阅读[项目定位](#项目定位)与[核心流程](#核心流程)
+- 想检查工程实现：阅读[技术架构](#技术架构)与[docs/architecture.md](docs/architecture.md)
+- 想核对测试证据：阅读[验证结果](#验证结果)与[docs/validation.md](docs/validation.md)
+- 想确认本人贡献：阅读[我的贡献](#我的贡献)与[CONTRIBUTIONS.md](CONTRIBUTIONS.md)
+- 想了解合作与 AI 边界：阅读[TEAM.md](TEAM.md)与[AI_USE_DECLARATION.md](AI_USE_DECLARATION.md)
 
 ## 项目定位
 
@@ -100,20 +132,29 @@ AI_JSON_MODE=true
 
 ## 验证结果
 
-仓库中保留了项目当时生成的测试输出：
+| 验证项目 | 记录结果 | 证明了什么 |
+|---|---:|---|
+| Python 自动化测试 | 116 / 116 通过 | 授权、预算、余额、幂等、并发、恢复、解析、诊断和 HTTP 接口符合测试预期 |
+| 前端 DOM/HTTP 联调 | 6 / 6 场景通过 | 真实 HTML/JavaScript 与 Flask 接口能够完成完整、缺失、暂停、失败、诊断和反馈流程 |
+| 正常批量演示 | 5,000 → 4,150 MOP | 依次支付 500、200、150 MOP 后余额正确 |
+| 最低余额保护 | 首笔暂停且不扣款 | 余额 3,300 MOP、最低保留 4,000 MOP 时拒绝继续执行 |
 
-- Python：116 项测试通过，覆盖授权、预算、余额、幂等、并发、恢复、解析、诊断和 HTTP 接口；
-- 前端：6 种 DOM 交互场景通过，使用真实 HTML/JavaScript 与 Flask HTTP 联调；
-- 典型演示：余额 5,000 MOP，依次模拟支付 500、200、150 MOP，最终余额 4,150 MOP；
-- 保护演示：余额 3,300 MOP、最低保留 4,000 MOP 时，首笔即暂停且不扣款。
-
-实际记录见 [docs/python-test-results.txt](docs/python-test-results.txt) 与 [docs/frontend-test-results.txt](docs/frontend-test-results.txt)。复现命令：
+原始输出见 [docs/python-test-results.txt](docs/python-test-results.txt) 与 [docs/frontend-test-results.txt](docs/frontend-test-results.txt)。Python 测试复现命令：
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-这些结果证明规则实现和本地流程在测试情境中通过，不代表真实模型准确率、银行生产安全或真实付款能力。
+前端 DOM 测试需要 Node.js，并在 `tests/frontend` 中安装独立的测试依赖：
+
+```powershell
+cd tests\frontend
+npm install
+cd ..\..
+python tests\frontend\run.py
+```
+
+这些结果证明规则实现和本地流程在记录条件下通过，不代表真实模型准确率、银行生产安全或真实付款能力。完整的“已证明 / 未证明”范围见 [docs/validation.md](docs/validation.md)。
 
 ## 数据与安全边界
 
@@ -127,9 +168,23 @@ python -m unittest discover -s tests -v
 
 更多说明见 [SECURITY.md](SECURITY.md) 和 [docs/validation.md](docs/validation.md)。
 
+## 我的贡献
+
+蔡小誠在本项目中主要负责**验证与数据分析**，不把团队代码描述为个人独立实现。主要工作包括：
+
+- 运行已有自动化测试，记录实际输出与运行条件；
+- 围绕未确认付款、正常付款、收款人不符、超预算、最低余额、重复请求、暂停后处理、授权撤销或过期等核心路径进行检查；
+- 核对否定付款、缺失金额、零金额等易错输入，确认拒绝或暂停时不扣款；
+- 检查应用重启后的模拟余额、批次状态和记录持久化；
+- 整理结果表、截图与样例 JSON，并在文档中区分设计目标、实际结果和待验证事项。
+
+更多证据与职责边界见 [CONTRIBUTIONS.md](CONTRIBUTIONS.md)。
+
 ## 团队与 AI 使用
 
-本项目由三人共同完成。代码、规则、测试设计、策划书和演示材料属于团队协作成果；蔡小诚主要负责验证、边界案例、持久化检查和结果整理。公开仓库的整理、文档润色、测试复核与发布准备使用了生成式 AI 辅助，详见 [AI_USE_DECLARATION.md](AI_USE_DECLARATION.md)。
+本项目由三人共同完成。代码、规则、测试设计、策划书和演示材料属于团队协作成果：李林曄主要负责技术实现与产品规则，蔡小誠主要负责验证与数据分析，左子怡主要负责策划书与业务分析。详细分工见 [TEAM.md](TEAM.md)。
+
+公开仓库的整理、文档润色、测试复核与发布准备使用了生成式 AI 辅助，详见 [AI_USE_DECLARATION.md](AI_USE_DECLARATION.md)。
 
 ## 目录
 
